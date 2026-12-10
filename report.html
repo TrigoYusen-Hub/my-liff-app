@@ -200,18 +200,17 @@ body {
   vertical-align: middle;
   box-shadow: 0 0 1.2vh rgba(255, 79, 154, .55);
 }
-.user-right { display: grid; grid-auto-rows: 1fr; gap: 0.7vh; flex: 0 0 auto; }
-.user-right .vip-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.user-type-row { display: flex; align-items: center; gap: 0.8vh; }
+.user-type-row .vip-badge {
   margin: 0;
-  padding: 0.6vh 1.4vh;
-  box-sizing: border-box;
-  font-size: 1.8vh;
-  line-height: 1.2;
-  border: 1px solid rgba(255, 79, 154, .6);
-  box-shadow: 0 0 .8vh rgba(255, 79, 154, .35);
+  padding: 0.3vh 0;
+  background: none;
+  box-shadow: none;
+  color: #E0457F;
+  font-size: 1.2vh;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: .5px;
 }
 
 .vip-badge { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -7097,17 +7096,17 @@ function applyVipBadge_(nameEl, employeeId) {
   b.className = "vip-badge";
   b.textContent = "💖 VIP";
   b.addEventListener("click", function(ev) { ev.stopPropagation(); vipHeartBurst_(b); });
-  // ป้ายอยู่ใต้ "พร้อมใช้งาน" ขนาดเท่ากัน (เดิมต่อท้ายชื่อ ชื่อยาวแล้วโดนตัด "..." หายไปด้วย)
-  var status = bar.querySelector(".user-status");
-  if (status && status.parentNode) {
-    var col = status.parentNode.classList.contains("user-right") ? status.parentNode : null;
-    if (!col) {
-      col = document.createElement("div");
-      col.className = "user-right";
-      status.parentNode.insertBefore(col, status);
-      col.appendChild(status);
+  // ป้ายเล็กข้างป้าย Type (Oncall/Admin...) ขนาดเท่ากัน ไม่มีพื้นหลัง
+  var type = bar.querySelector(".user-type-badge");
+  if (type && type.parentNode) {
+    var row = type.parentNode.classList.contains("user-type-row") ? type.parentNode : null;
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "user-type-row";
+      type.parentNode.insertBefore(row, type);
+      row.appendChild(type);
     }
-    col.appendChild(b);
+    row.appendChild(b);
   } else {
     nameEl.appendChild(b);
   }
