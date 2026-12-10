@@ -233,6 +233,19 @@ body {
   vertical-align: middle;
   box-shadow: 0 0 1.2vh rgba(255, 79, 154, .55);
 }
+.user-right { display: grid; grid-auto-rows: 1fr; gap: 0.7vh; flex: 0 0 auto; }
+.user-right .vip-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.6vh 1.4vh;
+  box-sizing: border-box;
+  font-size: 1.8vh;
+  line-height: 1.2;
+  border: 1px solid rgba(255, 79, 154, .6);
+  box-shadow: 0 0 .8vh rgba(255, 79, 154, .35);
+}
 
 .vip-badge { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .vip-heart {
@@ -1218,7 +1231,8 @@ body:has(.scan-overlay) .xmas-snow { display: none; }
   animation: xmasSway ease-in-out infinite alternate; }
 .xmas-flake i.dot { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF 0 25%, #B9D6F2 60%);
   box-shadow: 0 0 .25vh rgba(40, 90, 150, .45); }
-.xmas-flake-heart i { color: #F48FB1; text-shadow: none; }
+.xmas-flake-heart i.bubble { width: var(--s); height: var(--s); text-shadow: none; }
+.xmas-flake-heart i.bubble svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 .15vh rgba(236, 110, 165, .35)); }
 @keyframes xmasFall { to { transform: translateY(110vh); } }
 @keyframes xmasSway { from { transform: translateX(calc(var(--sw) * -1)); } to { transform: translateX(var(--sw)); } }
 @media (prefers-reduced-motion: reduce) { .xmas-snow { display: none; } }
@@ -2110,7 +2124,8 @@ function smallXWhiteIcon() {
 var VIP_EMPLOYEE_IDS = ["L22"]; // Panadda Bumrungpan (Oncall, ใช้รหัส Pass)
 function applyVipBadge_(nameEl, employeeId) {
   if (!nameEl) return;
-  var old = nameEl.querySelector(".vip-badge");
+  var bar = nameEl.closest(".user-bar") || nameEl.parentNode;
+  var old = bar.querySelector(".vip-badge");
   if (old) old.remove();
   var id = String(employeeId || "").trim().toUpperCase();
   var isVip = VIP_EMPLOYEE_IDS.some(function(v) {
@@ -2122,26 +2137,44 @@ function applyVipBadge_(nameEl, employeeId) {
   b.className = "vip-badge";
   b.textContent = "💖 VIP";
   b.addEventListener("click", function(ev) { ev.stopPropagation(); vipHeartBurst_(b); });
-  nameEl.appendChild(b);
+  // ป้ายอยู่ใต้ "พร้อมใช้งาน" ขนาดเท่ากัน (เดิมต่อท้ายชื่อ ชื่อยาวแล้วโดนตัด "..." หายไปด้วย)
+  var status = bar.querySelector(".user-status");
+  if (status && status.parentNode) {
+    var col = status.parentNode.classList.contains("user-right") ? status.parentNode : null;
+    if (!col) {
+      col = document.createElement("div");
+      col.className = "user-right";
+      status.parentNode.insertBefore(col, status);
+      col.appendChild(status);
+    }
+    col.appendChild(b);
+  } else {
+    nameEl.appendChild(b);
+  }
   addVipSnowHearts_(0);
 }
 
-// VIP: หัวใจชมพูจางๆ 4 ดวงแซมมากับหิมะ (อยู่ในกล่องหิมะ -> หายตอนสแกนเหมือนกัน) -- ใส่ครั้งเดียว
+// VIP: ฟองสบู่ชมพูใสๆ 5 ลูกแซมมากับหิมะ (อยู่ในกล่องหิมะ -> หายตอนสแกนเหมือนกัน) -- ใส่ครั้งเดียว
 function addVipSnowHearts_(tries) {
   var box = document.querySelector(".xmas-snow");
   if (!box) { if (tries < 10) setTimeout(function() { addVipSnowHearts_(tries + 1); }, 300); return; }
   if (box.querySelector(".xmas-flake-heart")) return;
-  for (var i = 0; i < 4; i++) {
+  for (var i = 0; i < 5; i++) {
     var f = document.createElement("span");
     f.className = "xmas-flake xmas-flake-heart";
     var inner = document.createElement("i");
-    inner.textContent = "♥";
-    inner.style.fontSize = (1.9 + Math.random() * 0.7).toFixed(2) + "vh";
+    inner.className = "bubble";
+    inner.style.setProperty("--s", (2 + Math.random() * 1.3).toFixed(2) + "vh");
+    inner.innerHTML = '<svg viewBox="0 0 32 30"><defs><radialGradient id="vipBub' + i + '" cx="35%" cy="32%" r="75%">' +
+      '<stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#ffd6e7" stop-opacity=".3"/>' +
+      '<stop offset=".75" stop-color="#ff9ac4" stop-opacity=".16"/><stop offset="1" stop-color="#ff69aa" stop-opacity=".35"/></radialGradient></defs>' +
+      '<path d="M16 28C8 22 2 17 2 10.5 2 6 5.5 2.5 9.8 2.5c2.6 0 4.8 1.3 6.2 3.4 1.4-2.1 3.6-3.4 6.2-3.4C26.5 2.5 30 6 30 10.5 30 17 24 22 16 28z" fill="url(#vipBub' + i + ')" stroke="rgba(236,110,165,.6)" stroke-width="1.2"/>' +
+      '<ellipse cx="9.5" cy="8.5" rx="3" ry="1.8" fill="#fff" opacity=".85" transform="rotate(-35 9.5 8.5)"/></svg>';
     inner.style.setProperty("--sw", (0.8 + Math.random() * 1.4).toFixed(2) + "vh");
     inner.style.animationDuration = (2.5 + Math.random() * 2).toFixed(1) + "s";
     var dur = 13 + Math.random() * 7;
-    f.style.left = (8 + i * 23 + Math.random() * 12).toFixed(1) + "%";
-    f.style.opacity = (0.45 + Math.random() * 0.12).toFixed(2);
+    f.style.left = (5 + i * 19 + Math.random() * 10).toFixed(1) + "%";
+    f.style.opacity = (0.7 + Math.random() * 0.2).toFixed(2);
     f.style.animationDuration = dur.toFixed(1) + "s";
     f.style.animationDelay = (-Math.random() * dur).toFixed(1) + "s";
     f.appendChild(inner);
