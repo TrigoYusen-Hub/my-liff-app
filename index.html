@@ -2761,7 +2761,7 @@ function applyUserTypeBadge_(type) {
 
 // ป้าย VIP สีชมพูข้างชื่อในแถบผู้ใช้ -- เห็นเฉพาะตอนคนนั้นเปิดแอปเอง
 // ใส่ Employee ID (หรือรหัส Pass) ของคนที่ต้องการลงในรายการนี้
-var VIP_EMPLOYEE_IDS = ["L22"]; // Panadda Bumrungpan (Oncall, ใช้รหัส Pass)
+var VIP_EMPLOYEE_IDS = ["L22", "538"]; // L22 = Panadda Bumrungpan (Oncall, ใช้รหัส Pass), 538 = Lon Banjong
 // รูปโปรไฟล์ LINE แทนไอคอนคนบนแถบผู้ใช้ -- รูปวางทับไอคอนเดิม ถ้าไม่มีรูป/โหลดไม่ขึ้น รูปถูกลบทิ้ง ไอคอนเดิมโผล่กลับมาเอง
 function setUserPhoto_(url) {
   if (!url || String(url).indexOf("https://") !== 0) return;
