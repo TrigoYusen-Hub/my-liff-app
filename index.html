@@ -15,6 +15,52 @@
   if (on) document.documentElement.classList.add("theme-xmas");
 })();
 
+// ไฟประดับห้อยใต้แบนเนอร์: สายไฟโค้งเป็นช่วงๆ หลอดห้อยตามสาย สีวนแดง/เขียว/ทอง/ฟ้า กระพริบสลับคู่-คี่ + เหลื่อมกันนิดหน่อย
+document.addEventListener("DOMContentLoaded", function () {
+  if (!document.documentElement.classList.contains("theme-xmas")) return;
+  var header = document.querySelector(".home-header");
+  if (!header || header.querySelector(".xmas-lights")) return;
+  var box = document.createElement("div");
+  box.className = "xmas-lights";
+  box.setAttribute("aria-hidden", "true");
+  var SWAGS = 5, PER = 4, SAG = 38; // SAG = % ของความสูงกล่อง
+  var d = "";
+  for (var s = 0; s < SWAGS; s++) {
+    var x0 = s * 100 / SWAGS, x1 = (s + 1) * 100 / SWAGS;
+    d += (s ? " " : "M0 4 ") + "Q" + ((x0 + x1) / 2) + " " + (4 + SAG * 2) + " " + x1 + " 4";
+  }
+  box.innerHTML = '<svg class="xl-wire" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="' + d +
+    '" fill="none" stroke="#2F4A37" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>';
+  var COLORS = [["#FF3B3B", "#B71C1C", "rgba(255,60,60,.55)"], ["#3BE070", "#1B7A3A", "rgba(60,220,110,.5)"],
+                ["#FFD23F", "#C98A00", "rgba(255,205,60,.6)"], ["#4FB4FF", "#1A5FB0", "rgba(80,170,255,.55)"]];
+  var n = 0;
+  for (var s2 = 0; s2 < SWAGS; s2++) {
+    for (var k = 0; k < PER; k++) {
+      var t = (k + 0.5) / PER;
+      var x = (s2 + t) * 100 / SWAGS;
+      var y = 4 + SAG * 4 * t * (1 - t) * 0.5 * 2; // ตำแหน่งบนเส้นโค้ง (parabola เดียวกับ Q)
+      var slope = SAG * 2 * (1 - 2 * t);           // ทิศของสายตรงนั้น -> หลอดเอียงตามนิดหน่อย
+      var b = document.createElement("span");
+      b.className = "xl-bulb";
+      b.style.left = x.toFixed(2) + "%";
+      b.style.top = (y * 0.93).toFixed(2) + "%";
+      b.style.transform = "rotate(" + (-slope * 0.12).toFixed(1) + "deg)";
+      var c = COLORS[n % 4];
+      var dur = 1.7 + Math.random() * 0.9;
+      var inner = document.createElement("i");
+      inner.style.setProperty("--c", c[0]);
+      inner.style.setProperty("--d", c[1]);
+      inner.style.setProperty("--g", c[2]);
+      inner.style.setProperty("--dur", dur.toFixed(2) + "s");
+      inner.style.setProperty("--delay", (-(n % 2 ? dur / 2 : 0) - Math.random() * 0.35).toFixed(2) + "s");
+      b.appendChild(inner);
+      box.appendChild(b);
+      n++;
+    }
+  }
+  header.appendChild(box);
+});
+
 // หิมะ: สร้างหลังหน้าโหลด เฉพาะตอนธีมคริสต์มาสเปิด / ตัวสำรองสำหรับเครื่องที่ไม่รองรับ :has() -- ซ่อนเมื่อมีหน้ากล้องสแกน
 document.addEventListener("DOMContentLoaded", function () {
   if (!document.documentElement.classList.contains("theme-xmas")) return;
@@ -2167,22 +2213,22 @@ html.theme-xmas .dash-section,
 html.theme-xmas .info-card,
 html.theme-xmas .confirm-card,
 html.theme-xmas .picker-item { box-shadow: 0 1px 3px rgba(90, 30, 30, .08); }
-/* ไฟประดับกระพริบช้าๆ ใต้แบนเนอร์ */
-html.theme-xmas .home-header::after {
-  content: "";
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: -0.9vh;
-  height: 1.3vh;
-  pointer-events: none;
-  background:
-    radial-gradient(circle, #E53935 0 38%, transparent 42%) 0 0 / 7.5vh 100% repeat-x,
-    radial-gradient(circle, #2E9E4F 0 38%, transparent 42%) 2.5vh 0 / 7.5vh 100% repeat-x,
-    radial-gradient(circle, #FFC531 0 38%, transparent 42%) 5vh 0 / 7.5vh 100% repeat-x;
-  animation: xmasTwinkle 2.4s ease-in-out infinite;
-  z-index: 2;
+/* ไฟประดับแบบสายไฟห้อยโค้ง หลอดห้อยลง กระพริบสลับกันไม่พร้อมกัน (สร้างด้วย JS) */
+.xmas-lights { position: absolute; left: 0; right: 0; bottom: -2.1vh; height: 3.4vh; pointer-events: none; z-index: 2; }
+.xmas-lights svg.xl-wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.xl-bulb { position: absolute; width: 1vh; height: 1.6vh; margin-left: -0.5vh; transform-origin: 50% 0; }
+.xl-bulb::before { content: ""; position: absolute; left: 0.2vh; top: 0; width: 0.6vh; height: 0.45vh; border-radius: 0.1vh; background: #2F4A37; }
+.xl-bulb i { position: absolute; left: 0; top: 0.38vh; width: 1vh; height: 1.22vh;
+  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  background: radial-gradient(circle at 38% 30%, rgba(255,255,255,.85) 0 12%, var(--c) 45%, var(--d) 100%);
+  box-shadow: 0 0 .7vh .15vh var(--c), 0 0 1.6vh .2vh var(--g);
+  animation: xlBlink var(--dur) ease-in-out infinite; animation-delay: var(--delay); }
+@keyframes xlBlink {
+  0%, 38% { opacity: 1; filter: none; }
+  50%, 88% { opacity: .38; filter: saturate(.6) brightness(.8); box-shadow: none; }
+  100% { opacity: 1; filter: none; }
 }
+@media (prefers-reduced-motion: reduce) { .xl-bulb i { animation: none; } }
 /* สามเหลี่ยมเตือนสีเหลืองจางเกินไปบนกล่องส้มอ่อน (ตรวจเจอ contrast 1.58) */
 html.theme-xmas .review-banner svg path:first-child { fill: #E09A00; }
 /* หิมะตกทั้งจอ (ไม่บังการกด) -- ซ่อนอัตโนมัติตอนเปิดกล้องสแกน (.scan-overlay อยู่ในหน้า) */
@@ -2200,8 +2246,6 @@ body:has(.scan-overlay) .xmas-snow { display: none; }
 @keyframes xmasFall { to { transform: translateY(110vh); } }
 @keyframes xmasSway { from { transform: translateX(calc(var(--sw) * -1)); } to { transform: translateX(var(--sw)); } }
 @media (prefers-reduced-motion: reduce) { .xmas-snow { display: none; } }
-@keyframes xmasTwinkle { 50% { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { html.theme-xmas .home-header::after { animation: none; } }
 </style>
 </head>
 <body>
