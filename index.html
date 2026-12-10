@@ -166,6 +166,20 @@ body {
   text-overflow: ellipsis;
 }
 
+.vip-badge {
+  display: inline-block;
+  margin-left: 0.8vh;
+  padding: 0.25vh 1vh;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7eb3, #ff4f9a);
+  color: #fff;
+  font-size: 1.4vh;
+  font-weight: 800;
+  letter-spacing: .5px;
+  vertical-align: middle;
+  box-shadow: 0 0 1.2vh rgba(255, 79, 154, .55);
+}
+
 .user-sub {
   color: var(--text-secondary);
   font-size: 1.6vh;
@@ -2516,6 +2530,25 @@ function applyUserTypeBadge_(type) {
   }
 }
 
+// ป้าย VIP สีชมพูข้างชื่อในแถบผู้ใช้ -- เห็นเฉพาะตอนคนนั้นเปิดแอปเอง
+// ใส่ Employee ID (หรือรหัส Pass) ของคนที่ต้องการลงในรายการนี้
+var VIP_EMPLOYEE_IDS = ["L22"]; // Panadda Bumrungpan (Oncall, ใช้รหัส Pass)
+function applyVipBadge_(nameEl, employeeId) {
+  if (!nameEl) return;
+  var old = nameEl.querySelector(".vip-badge");
+  if (old) old.remove();
+  var id = String(employeeId || "").trim().toUpperCase();
+  var isVip = VIP_EMPLOYEE_IDS.some(function(v) {
+    v = String(v).trim().toUpperCase();
+    return v === id || "TRIGO" + v === id || v === "TRIGO" + id;
+  });
+  if (!isVip) return;
+  var b = document.createElement("span");
+  b.className = "vip-badge";
+  b.textContent = "💖 VIP";
+  nameEl.appendChild(b);
+}
+
 // เติมชื่อ/ประเภท/รหัสพนักงานลงแถบผู้ใช้หน้าแรก -- ใช้ซ้ำได้ทุกครั้งที่กลับหน้าแรก ไม่ต้องถามเซิร์ฟเวอร์ใหม่
 function applyHubInit_(data) {
   var userName = document.getElementById("homeUserName");
@@ -2529,6 +2562,7 @@ function applyHubInit_(data) {
   if (data && data.employee) {
     currentEmployeeDisplayName = data.employee.displayName || data.employee.name || "Unknown";
     if (userName) userName.textContent = data.employee.name || "Unknown";
+    applyVipBadge_(userName, data.employee.employeeId);
     applyUserTypeBadge_(data.employee.type);
   }
 
