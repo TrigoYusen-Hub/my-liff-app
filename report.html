@@ -2473,6 +2473,9 @@ html.theme-xmas .picker-item { box-shadow: 0 1px 3px rgba(90, 30, 30, .08); }
 @media (prefers-reduced-motion: reduce) { .xl-bulb i { animation: none; } }
 /* สามเหลี่ยมเตือนสีเหลืองจางเกินไปบนกล่องส้มอ่อน (ตรวจเจอ contrast 1.58) */
 html.theme-xmas .review-banner svg path:first-child { fill: #E09A00; }
+.user-icon { position: relative; }
+.user-photo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+html.theme-xmas .user-photo { box-shadow: 0 0 0 .25vh #fff, 0 0 0 .5vh #D32F2F; }
 /* ของแต่งคริสต์มาส: หิมะเกาะการ์ด + ฮอลลี่ + หมวกซานต้าบนไอคอน + ลายเกล็ดหิมะพื้นหลัง + ต้นคริสต์มาสท้ายหน้าแรก */
 html.theme-xmas .menu-card, html.theme-xmas .hm-featured-card, html.theme-xmas .home-menu-card, html.theme-xmas .dash-tab { position: relative; }
 html.theme-xmas .menu-card::before, html.theme-xmas .hm-featured-card::before, html.theme-xmas .home-menu-card::before, html.theme-xmas .dash-tab::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1.1vh; height: 2.8vh; pointer-events: none; z-index: 1;
@@ -2812,6 +2815,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     var profile = await withTimeout_(liff.getProfile(), 15000);
     currentLineUserId = profile.userId;
     currentLineDisplayName = profile.displayName;
+    setUserPhoto_(profile.pictureUrl);
   } catch (e) {
     alert("liff.getProfile() ล้มเหลว: " + (e && e.message ? e.message : e));
   }
@@ -7142,6 +7146,22 @@ function showCheckinSuccessView_(data) {
 // ป้าย VIP สีชมพูข้างชื่อในแถบผู้ใช้ -- เห็นเฉพาะตอนคนนั้นเปิดแอปเอง
 // ใส่ Employee ID (หรือรหัส Pass) ของคนที่ต้องการลงในรายการนี้
 var VIP_EMPLOYEE_IDS = ["L22"]; // Panadda Bumrungpan (Oncall, ใช้รหัส Pass)
+// รูปโปรไฟล์ LINE แทนไอคอนคนบนแถบผู้ใช้ -- รูปวางทับไอคอนเดิม ถ้าไม่มีรูป/โหลดไม่ขึ้น รูปถูกลบทิ้ง ไอคอนเดิมโผล่กลับมาเอง
+function setUserPhoto_(url) {
+  if (!url || String(url).indexOf("https://") !== 0) return;
+  document.querySelectorAll(".user-icon").forEach(function(box) {
+    if (box.querySelector(".user-photo")) return;
+    var img = document.createElement("img");
+    img.className = "user-photo";
+    img.alt = "";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.setAttribute("onerror", "this.remove()");
+    img.src = url;
+    box.appendChild(img);
+  });
+}
+
 function applyVipBadge_(nameEl, employeeId) {
   if (!nameEl) return;
   var bar = nameEl.closest(".user-bar") || nameEl.parentNode;
