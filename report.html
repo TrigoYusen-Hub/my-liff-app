@@ -2436,13 +2436,13 @@ html.theme-xmas .capture-banner {
 html.theme-xmas .user-bar { border-bottom-color: rgba(90, 30, 30, .10); }
 html.theme-xmas .user-icon { background: #FCE9E9; }
 html.theme-xmas .spinner { border-color: rgba(0, 0, 0, .12); }
-html.theme-xmas .confirm-btn { background: rgba(0, 0, 0, .07); }
+html.theme-xmas .confirm-btn:not(.ready) { background: rgba(0, 0, 0, .07); }
 html.theme-xmas .noti-bell { background: rgba(120, 10, 14, .55); border-color: rgba(255, 255, 255, .35); }
 html.theme-xmas .access-request-form input,
 html.theme-xmas .access-request-form select { border-color: rgba(0, 0, 0, .18); }
 /* พื้น/ป้ายที่เคยใช้ขาวโปร่ง (มองไม่เห็นบนพื้นขาว) -> ใช้ดำโปร่งแทน */
 html.theme-xmas .leg-work,
-html.theme-xmas .ml-badge,
+html.theme-xmas .ml-badge:not(.rework):not(.warn):not(.ok),
 html.theme-xmas .mc-status.off { background: rgba(0, 0, 0, .06); }
 html.theme-xmas .edit-defect-section,
 html.theme-xmas .dash-batch-card-head,
