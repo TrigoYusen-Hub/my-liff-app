@@ -296,6 +296,9 @@ body {
 }
 
 .vip-badge { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.user-type-row .vip-badge.vip-apple { padding: 0; line-height: 0; }
+.vip-apple svg { display: block; width: 1.9vh; height: 1.9vh; }
+.vip-heart svg { display: block; width: 1em; height: 1em; }
 .vip-heart {
   position: fixed;
   z-index: 9999;
@@ -1300,6 +1303,7 @@ body:has(.scan-overlay) .xmas-snow { display: none; }
 .xmas-flake i.dot { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF 0 25%, #B9D6F2 60%);
   box-shadow: 0 0 .25vh rgba(40, 90, 150, .45); }
 .xmas-flake-heart i.bubble { width: var(--s); height: var(--s); text-shadow: none; }
+.xmas-flake-apple i.bubble svg { filter: drop-shadow(0 .1vh .15vh rgba(0, 0, 0, .25)) !important; }
 .xmas-flake-heart i.bubble svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 .15vh rgba(236, 110, 165, .35)); }
 @keyframes xmasFall { to { transform: translateY(110vh); } }
 @keyframes xmasSway { from { transform: translateX(calc(var(--sw) * -1)); } to { transform: translateX(var(--sw)); } }
@@ -2189,6 +2193,21 @@ function smallXWhiteIcon() {
 // ป้าย VIP สีชมพูข้างชื่อในแถบผู้ใช้ -- เห็นเฉพาะตอนคนนั้นเปิดแอปเอง
 // ใส่ Employee ID (หรือรหัส Pass) ของคนที่ต้องการลงในรายการนี้
 var VIP_EMPLOYEE_IDS = ["L22", "538"]; // L22 = Panadda Bumrungpan (Oncall, ใช้รหัส Pass), 538 = Lon Banjong
+// คนที่ได้ลูกแอปเปิ้ลแทน: ป้ายเป็นรูปแอปเปิ้ล (ไม่มีคำว่า VIP) + แอปเปิ้ลตกปนหิมะ + แตะแล้วแอปเปิ้ลพุ่ง
+var VIP_APPLE_IDS = ["514"]; // 514 = Nuttanan Sukjaimit
+function vipIdIn_(list, id) {
+  return list.some(function(v) {
+    v = String(v).trim().toUpperCase();
+    return v === id || "TRIGO" + v === id || v === "TRIGO" + id;
+  });
+}
+function vipAppleSvg_(green) {
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12c-4-4-15-3-15 9 0 9 7 16 11 16 2 0 3-1 4-1s2 1 4 1c4 0 11-7 11-16 0-12-11-13-15-9z" fill="' +
+    (green ? '#8BC34A" stroke="#558B2F' : '#D32F2F" stroke="#9E1B1B') + '" stroke-width="1.2"/>' +
+    '<ellipse cx="12" cy="19" rx="3" ry="5" fill="#fff" opacity=".45" transform="rotate(20 12 19)"/>' +
+    '<path d="M20 12c0-4 1-7 3-9" stroke="#6D4C2F" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M22 8c3-5 9-5 11-3-3 4-8 5-11 3z" fill="#43A047" stroke="#2E7D32" stroke-width=".8"/></svg>';
+}
 // รูปโปรไฟล์ LINE แทนไอคอนคนบนแถบผู้ใช้ -- รูปวางทับไอคอนเดิม ถ้าไม่มีรูป/โหลดไม่ขึ้น รูปถูกลบทิ้ง ไอคอนเดิมโผล่กลับมาเอง
 function setUserPhoto_(url) {
   if (!url || String(url).indexOf("https://") !== 0) return;
@@ -2211,15 +2230,12 @@ function applyVipBadge_(nameEl, employeeId) {
   var old = bar.querySelector(".vip-badge");
   if (old) old.remove();
   var id = String(employeeId || "").trim().toUpperCase();
-  var isVip = VIP_EMPLOYEE_IDS.some(function(v) {
-    v = String(v).trim().toUpperCase();
-    return v === id || "TRIGO" + v === id || v === "TRIGO" + id;
-  });
-  if (!isVip) return;
+  var style = vipIdIn_(VIP_APPLE_IDS, id) ? "apple" : (vipIdIn_(VIP_EMPLOYEE_IDS, id) ? "heart" : "");
+  if (!style) return;
   var b = document.createElement("span");
-  b.className = "vip-badge";
-  b.textContent = "💖 VIP";
-  b.addEventListener("click", function(ev) { ev.stopPropagation(); vipHeartBurst_(b); });
+  b.className = "vip-badge" + (style === "apple" ? " vip-apple" : "");
+  if (style === "apple") b.innerHTML = vipAppleSvg_(false); else b.textContent = "💖 VIP";
+  b.addEventListener("click", function(ev) { ev.stopPropagation(); vipHeartBurst_(b, style); });
   // ป้ายเล็กข้างป้าย Type (Oncall/Admin...) ขนาดเท่ากัน ไม่มีพื้นหลัง
   var type = bar.querySelector(".user-type-badge");
   if (type && type.parentNode) {
@@ -2234,21 +2250,22 @@ function applyVipBadge_(nameEl, employeeId) {
   } else {
     nameEl.appendChild(b);
   }
-  addVipSnowHearts_(0);
+  addVipSnowHearts_(0, style);
 }
 
 // VIP: ฟองสบู่ชมพูใสๆ 5 ลูกแซมมากับหิมะ (อยู่ในกล่องหิมะ -> หายตอนสแกนเหมือนกัน) -- ใส่ครั้งเดียว
-function addVipSnowHearts_(tries) {
+function addVipSnowHearts_(tries, style) {
   var box = document.querySelector(".xmas-snow");
-  if (!box) { if (tries < 10) setTimeout(function() { addVipSnowHearts_(tries + 1); }, 300); return; }
+  if (!box) { if (tries < 10) setTimeout(function() { addVipSnowHearts_(tries + 1, style); }, 300); return; }
   if (box.querySelector(".xmas-flake-heart")) return;
   for (var i = 0; i < 12; i++) {
     var f = document.createElement("span");
-    f.className = "xmas-flake xmas-flake-heart";
+    f.className = "xmas-flake xmas-flake-heart" + (style === "apple" ? " xmas-flake-apple" : "");
     var inner = document.createElement("i");
     inner.className = "bubble";
     inner.style.setProperty("--s", (2 + Math.random() * 1.3).toFixed(2) + "vh");
-    inner.innerHTML = '<svg viewBox="0 0 32 30"><defs><radialGradient id="vipBub' + i + '" cx="35%" cy="32%" r="75%">' +
+    if (style === "apple") inner.innerHTML = vipAppleSvg_(i % 3 === 2);
+    else inner.innerHTML = '<svg viewBox="0 0 32 30"><defs><radialGradient id="vipBub' + i + '" cx="35%" cy="32%" r="75%">' +
       '<stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#ffd6e7" stop-opacity=".3"/>' +
       '<stop offset=".75" stop-color="#ff9ac4" stop-opacity=".16"/><stop offset="1" stop-color="#ff69aa" stop-opacity=".35"/></radialGradient></defs>' +
       '<path d="M16 28C8 22 2 17 2 10.5 2 6 5.5 2.5 9.8 2.5c2.6 0 4.8 1.3 6.2 3.4 1.4-2.1 3.6-3.4 6.2-3.4C26.5 2.5 30 6 30 10.5 30 17 24 22 16 28z" fill="url(#vipBub' + i + ')" stroke="rgba(236,110,165,.6)" stroke-width="1.2"/>' +
@@ -2266,7 +2283,7 @@ function addVipSnowHearts_(tries) {
 }
 
 // แตะป้าย VIP -> หัวใจทยอยพุ่งออกจากป้ายแล้วลอยขึ้นส่ายไปมาเหมือนเป่าฟองสบู่ (ไม่บังการกด)
-function vipHeartBurst_(badge) {
+function vipHeartBurst_(badge, style) {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var r = badge.getBoundingClientRect();
   var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -2275,7 +2292,7 @@ function vipHeartBurst_(badge) {
   for (var i = 0; i < 18; i++) {
     var h = document.createElement("span");
     h.className = "vip-heart";
-    h.textContent = "♥";
+    if (style === "apple") h.innerHTML = vipAppleSvg_(i % 3 === 2); else h.textContent = "♥";
     var size = 1.4 + Math.random() * 2.2;              // 1.4-3.6vh
     var dur = 1.8 + Math.random() * 1.4;               // 1.8-3.2s
     var delay = i * 0.05 + Math.random() * 0.08;       // puffs out over ~1s
