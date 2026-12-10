@@ -2792,7 +2792,7 @@ function addVipSnowHearts_(tries) {
   var box = document.querySelector(".xmas-snow");
   if (!box) { if (tries < 10) setTimeout(function() { addVipSnowHearts_(tries + 1); }, 300); return; }
   if (box.querySelector(".xmas-flake-heart")) return;
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < 12; i++) {
     var f = document.createElement("span");
     f.className = "xmas-flake xmas-flake-heart";
     var inner = document.createElement("i");
@@ -2806,7 +2806,7 @@ function addVipSnowHearts_(tries) {
     inner.style.setProperty("--sw", (0.8 + Math.random() * 1.4).toFixed(2) + "vh");
     inner.style.animationDuration = (2.5 + Math.random() * 2).toFixed(1) + "s";
     var dur = 13 + Math.random() * 7;
-    f.style.left = (5 + i * 19 + Math.random() * 10).toFixed(1) + "%";
+    f.style.left = (2 + i * 8 + Math.random() * 6).toFixed(1) + "%";
     f.style.opacity = (0.7 + Math.random() * 0.2).toFixed(2);
     f.style.animationDuration = dur.toFixed(1) + "s";
     f.style.animationDelay = (-Math.random() * dur).toFixed(1) + "s";
