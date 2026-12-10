@@ -161,6 +161,26 @@ body {
   box-shadow: 0 0 1.2vh rgba(255, 79, 154, .55);
 }
 
+.vip-badge { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vip-heart {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  color: #ff6fa8;
+  line-height: 1;
+  opacity: 0;
+  text-shadow: 0 0 .6vh rgba(255, 111, 168, .45);
+  animation: vipBubble var(--dur) ease-out var(--delay) forwards;
+}
+@keyframes vipBubble {
+  0% { transform: translate(0, 0) scale(.2); opacity: 0; }
+  12% { transform: translate(calc(var(--dx) * .5), calc(var(--rise) * -.12)) scale(1); opacity: .95; }
+  35% { transform: translate(calc(var(--dx) + var(--sway)), calc(var(--rise) * -.38)) scale(1); }
+  60% { transform: translate(calc(var(--dx) - var(--sway)), calc(var(--rise) * -.65)) scale(1.05); opacity: .8; }
+  85% { transform: translate(calc(var(--dx) + var(--sway)), calc(var(--rise) * -.88)) scale(1.1); opacity: .45; }
+  100% { transform: translate(var(--dx), calc(var(--rise) * -1)) scale(1.15); opacity: 0; }
+}
+
 .user-sub {
   color: var(--text-secondary);
   font-size: 1.6vh;
@@ -6933,7 +6953,35 @@ function applyVipBadge_(nameEl, employeeId) {
   var b = document.createElement("span");
   b.className = "vip-badge";
   b.textContent = "💖 VIP";
+  b.addEventListener("click", function(ev) { ev.stopPropagation(); vipHeartBurst_(b); });
   nameEl.appendChild(b);
+}
+
+// แตะป้าย VIP -> หัวใจทยอยพุ่งออกจากป้ายแล้วลอยขึ้นส่ายไปมาเหมือนเป่าฟองสบู่ (ไม่บังการกด)
+function vipHeartBurst_(badge) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var r = badge.getBoundingClientRect();
+  var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  var vh = window.innerHeight / 100;
+  var dir = cy < window.innerHeight / 2 ? -1 : 1;   // ป้ายอยู่ครึ่งบน -> เป่าลงมาในจอ ไม่หลุดขอบบน
+  for (var i = 0; i < 18; i++) {
+    var h = document.createElement("span");
+    h.className = "vip-heart";
+    h.textContent = "♥";
+    var size = 1.4 + Math.random() * 2.2;              // 1.4-3.6vh
+    var dur = 1.8 + Math.random() * 1.4;               // 1.8-3.2s
+    var delay = i * 0.05 + Math.random() * 0.08;       // puffs out over ~1s
+    h.style.fontSize = size + "vh";
+    h.style.left = (cx - size * vh / 2) + "px";
+    h.style.top = (cy - size * vh / 2) + "px";
+    h.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 40 * vh) + "px");
+    h.style.setProperty("--rise", (dir * Math.round((14 + Math.random() * 26) * vh)) + "px");
+    h.style.setProperty("--sway", Math.round((1 + Math.random() * 2.5) * vh) + "px");
+    h.style.setProperty("--dur", dur.toFixed(2) + "s");
+    h.style.setProperty("--delay", delay.toFixed(2) + "s");
+    document.body.appendChild(h);
+    setTimeout(function(x) { return function() { x.remove(); }; }(h), (dur + delay) * 1000 + 100);
+  }
 }
 
 </script>
