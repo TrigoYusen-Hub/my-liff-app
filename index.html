@@ -5,6 +5,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Trigo Yusen Hub</title>
+<script>
+// ธีมคริสต์มาส-ปีใหม่: เปิดตลอด (ตามที่ผู้ใช้สั่ง 2026-12-10 "ใช้ยาวๆ" จนกว่าจะสั่งเปลี่ยน) / ดูธีมมืดเดิมด้วย ?theme=dark -- รันก่อนวาดหน้า กันจอกระพริบ
+(function () {
+  var on = true;
+  var q = location.search + " " + location.hash + " " + decodeURIComponent(location.search);
+  if (/theme=xmas/.test(q)) on = true;
+  if (/theme=dark/.test(q)) on = false;
+  if (on) document.documentElement.classList.add("theme-xmas");
+})();
+
+// หิมะ: สร้างหลังหน้าโหลด เฉพาะตอนธีมคริสต์มาสเปิด / ตัวสำรองสำหรับเครื่องที่ไม่รองรับ :has() -- ซ่อนเมื่อมีหน้ากล้องสแกน
+document.addEventListener("DOMContentLoaded", function () {
+  if (!document.documentElement.classList.contains("theme-xmas")) return;
+  var box = document.createElement("div");
+  box.className = "xmas-snow";
+  box.setAttribute("aria-hidden", "true");
+  for (var i = 0; i < 22; i++) {
+    var f = document.createElement("span");
+    f.className = "xmas-flake";
+    var inner = document.createElement("i");
+    var dur = 9 + Math.random() * 9;
+    if (i % 4 === 0) { inner.textContent = "❄︎"; inner.style.fontSize = (1.4 + Math.random() * 1.2).toFixed(2) + "vh"; }
+    else { inner.className = "dot"; inner.style.setProperty("--s", (0.6 + Math.random() * 0.8).toFixed(2) + "vh"); }
+    f.style.left = (Math.random() * 100).toFixed(1) + "%";
+    f.style.opacity = (0.55 + Math.random() * 0.4).toFixed(2);
+    f.style.animationDuration = dur.toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random() * dur).toFixed(1) + "s";
+    inner.style.setProperty("--sw", (0.6 + Math.random() * 1.6).toFixed(2) + "vh");
+    inner.style.animationDuration = (2 + Math.random() * 2.5).toFixed(1) + "s";
+    f.appendChild(inner);
+    box.appendChild(f);
+  }
+  document.body.appendChild(box);
+  try {
+    new MutationObserver(function () {
+      box.classList.toggle("snow-off", !!document.querySelector(".scan-overlay"));
+    }).observe(document.body, { childList: true });
+  } catch (e) {}
+});
+</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap');
 
@@ -2061,6 +2101,93 @@ footer {
   padding: 0.2vh 8px;
   margin-right: 8px;
 }
+
+/* ===== ธีมคริสต์มาส (โทนสว่าง) -- เปิดเมื่อ <html class="theme-xmas"> =====
+   เปิดตลอด / ปิดชั่วคราวด้วย ?theme=dark
+   หลักการ: ตัวหนังสือสีขาวที่ล็อกไว้ทุกจุด ต้องอยู่บนพื้นสีเข้ม/สีเน้นเสมอ */
+html.theme-xmas {
+  color-scheme: light;
+  --bg-page: #FBF6F1;
+  --bg-card: #FFFFFF;
+  --bg-card-border: rgba(90, 30, 30, .12);
+  --text-primary: #2B1D1D;
+  --text-secondary: #6B5F61;
+  --accent-green: #1E8E46;
+  --accent-purple: #6A4FD8;
+  --accent-blue: #2468C9;
+  --accent-red: #C62828;
+  --accent-teal: #0B8793;
+  --accent-orange: #C96F00;
+  --accent-pink: #D23F7C;
+}
+html.theme-xmas .home-header { background-color: #FBF6F1; }
+html.theme-xmas .home-header { background-image: url('home-banner-xmas.jpg'); }
+/* หัวหน้าย่อยเป็นแถบแดง: h1 สีขาว + ลูกศรย้อนกลับสีขาว (stroke #fff) อ่านได้ */
+html.theme-xmas .top-header,
+html.theme-xmas .receive-header,
+html.theme-xmas .capture-banner {
+  background: linear-gradient(110deg, #A31515, #D32F2F);
+  border-bottom: 0;
+  color: #FFFFFF;
+}
+html.theme-xmas .user-bar { border-bottom-color: rgba(90, 30, 30, .10); }
+html.theme-xmas .user-icon { background: #FCE9E9; }
+html.theme-xmas .spinner { border-color: rgba(0, 0, 0, .12); }
+html.theme-xmas .confirm-btn { background: rgba(0, 0, 0, .07); }
+html.theme-xmas .noti-bell { background: rgba(120, 10, 14, .55); border-color: rgba(255, 255, 255, .35); }
+html.theme-xmas .access-request-form input,
+html.theme-xmas .access-request-form select { border-color: rgba(0, 0, 0, .18); }
+/* พื้น/ป้ายที่เคยใช้ขาวโปร่ง (มองไม่เห็นบนพื้นขาว) -> ใช้ดำโปร่งแทน */
+html.theme-xmas .leg-work,
+html.theme-xmas .ml-badge,
+html.theme-xmas .mc-status.off { background: rgba(0, 0, 0, .06); }
+html.theme-xmas .edit-defect-section,
+html.theme-xmas .dash-batch-card-head,
+html.theme-xmas .capture-part-head { background: rgba(0, 0, 0, .035); }
+html.theme-xmas .capture-close-btn { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .6); }
+html.theme-xmas .wo-contributors { border-left-color: rgba(0, 0, 0, .10); }
+/* การ์ดเงาบางๆ ให้แยกจากพื้นครีม */
+html.theme-xmas .menu-card,
+html.theme-xmas .hm-featured-card,
+html.theme-xmas .home-menu-card,
+html.theme-xmas .dash-tab,
+html.theme-xmas .dash-section,
+html.theme-xmas .info-card,
+html.theme-xmas .confirm-card,
+html.theme-xmas .picker-item { box-shadow: 0 1px 3px rgba(90, 30, 30, .08); }
+/* ไฟประดับกระพริบช้าๆ ใต้แบนเนอร์ */
+html.theme-xmas .home-header::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -0.9vh;
+  height: 1.3vh;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #E53935 0 38%, transparent 42%) 0 0 / 7.5vh 100% repeat-x,
+    radial-gradient(circle, #2E9E4F 0 38%, transparent 42%) 2.5vh 0 / 7.5vh 100% repeat-x,
+    radial-gradient(circle, #FFC531 0 38%, transparent 42%) 5vh 0 / 7.5vh 100% repeat-x;
+  animation: xmasTwinkle 2.4s ease-in-out infinite;
+  z-index: 2;
+}
+/* สามเหลี่ยมเตือนสีเหลืองจางเกินไปบนกล่องส้มอ่อน (ตรวจเจอ contrast 1.58) */
+html.theme-xmas .review-banner svg path:first-child { fill: #E09A00; }
+/* หิมะตกทั้งจอ (ไม่บังการกด) -- ซ่อนอัตโนมัติตอนเปิดกล้องสแกน (.scan-overlay อยู่ในหน้า) */
+.xmas-snow { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; }
+.xmas-snow.snow-off,
+body:has(.scan-overlay) .xmas-snow { display: none; }
+.xmas-flake { position: absolute; top: -4vh; animation: xmasFall linear infinite; will-change: transform; }
+.xmas-flake i { display: block; font-style: normal; line-height: 1; color: #A8CBEE;
+  text-shadow: 0 0 .2vh rgba(40, 90, 150, .45);
+  animation: xmasSway ease-in-out infinite alternate; }
+.xmas-flake i.dot { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF 0 25%, #B9D6F2 60%);
+  box-shadow: 0 0 .25vh rgba(40, 90, 150, .45); }
+@keyframes xmasFall { to { transform: translateY(110vh); } }
+@keyframes xmasSway { from { transform: translateX(calc(var(--sw) * -1)); } to { transform: translateX(var(--sw)); } }
+@media (prefers-reduced-motion: reduce) { .xmas-snow { display: none; } }
+@keyframes xmasTwinkle { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { html.theme-xmas .home-header::after { animation: none; } }
 </style>
 </head>
 <body>
