@@ -2425,6 +2425,7 @@ body:has(.scan-overlay) .xmas-snow { display: none; }
   animation: xmasSway ease-in-out infinite alternate; }
 .xmas-flake i.dot { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF 0 25%, #B9D6F2 60%);
   box-shadow: 0 0 .25vh rgba(40, 90, 150, .45); }
+.xmas-flake-heart i { color: #F48FB1; text-shadow: none; }
 @keyframes xmasFall { to { transform: translateY(110vh); } }
 @keyframes xmasSway { from { transform: translateX(calc(var(--sw) * -1)); } to { transform: translateX(var(--sw)); } }
 @media (prefers-reduced-motion: reduce) { .xmas-snow { display: none; } }
@@ -2488,7 +2489,7 @@ body:has(.scan-overlay) .xmas-snow { display: none; }
       </button>
       <img class="credits-logo" src="trigo-logo-credit.png" alt="TRIGO">
       <div class="credits-title">TRIGO REPORT</div>
-      <div class="credits-version">Version 3.4.1</div>
+      <div class="credits-version">Version 4.0.0</div>
       <div class="credits-divider"></div>
       <p class="credits-text">แอปพลิเคชันนี้คิดค้นและพัฒนาโดย Lon Banjong (TRIGO538)<br>สร้างขึ้นเพื่อใช้สำหรับสร้างใบงานและใบลงชื่อประจำวัน Site Yusen LCBTH เท่านั้น<br>ห้ามทำซ้ำ แก้ไข หรือดัดแปลงโดยไม่ได้รับอนุญาต</p>
       <div class="credits-divider"></div>
@@ -4620,7 +4621,7 @@ function showHomeChoice_() {
       '<div class="hm-footer-divider"></div>' +
       '<div class="hm-footer-brand-wrap">' +
         '<div class="footer-brand">TRIGO REPORT</div>' +
-        '<div class="footer-meta" onclick="handleCreditTap_()">Version 3.4.1<br>&copy; 2026 TRIGO</div>' +
+        '<div class="footer-meta" onclick="handleCreditTap_()">Version 4.0.0<br>&copy; 2026 TRIGO</div>' +
       '</div>' +
     '</footer>';
 }
@@ -7082,6 +7083,30 @@ function applyVipBadge_(nameEl, employeeId) {
   b.textContent = "💖 VIP";
   b.addEventListener("click", function(ev) { ev.stopPropagation(); vipHeartBurst_(b); });
   nameEl.appendChild(b);
+  addVipSnowHearts_(0);
+}
+
+// VIP: หัวใจชมพูจางๆ 4 ดวงแซมมากับหิมะ (อยู่ในกล่องหิมะ -> หายตอนสแกนเหมือนกัน) -- ใส่ครั้งเดียว
+function addVipSnowHearts_(tries) {
+  var box = document.querySelector(".xmas-snow");
+  if (!box) { if (tries < 10) setTimeout(function() { addVipSnowHearts_(tries + 1); }, 300); return; }
+  if (box.querySelector(".xmas-flake-heart")) return;
+  for (var i = 0; i < 4; i++) {
+    var f = document.createElement("span");
+    f.className = "xmas-flake xmas-flake-heart";
+    var inner = document.createElement("i");
+    inner.textContent = "♥";
+    inner.style.fontSize = (1.9 + Math.random() * 0.7).toFixed(2) + "vh";
+    inner.style.setProperty("--sw", (0.8 + Math.random() * 1.4).toFixed(2) + "vh");
+    inner.style.animationDuration = (2.5 + Math.random() * 2).toFixed(1) + "s";
+    var dur = 13 + Math.random() * 7;
+    f.style.left = (8 + i * 23 + Math.random() * 12).toFixed(1) + "%";
+    f.style.opacity = (0.45 + Math.random() * 0.12).toFixed(2);
+    f.style.animationDuration = dur.toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random() * dur).toFixed(1) + "s";
+    f.appendChild(inner);
+    box.appendChild(f);
+  }
 }
 
 // แตะป้าย VIP -> หัวใจทยอยพุ่งออกจากป้ายแล้วลอยขึ้นส่ายไปมาเหมือนเป่าฟองสบู่ (ไม่บังการกด)
